@@ -20,46 +20,47 @@ const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
 const effectLevelInput = effectLevel.querySelector('.effect-level__value');
 const sliderElement = effectLevel.querySelector('.effect-level__slider');
 
-let currentEffect;
+let currentEffect = 'none';
 
-const setScale = (value) => {
-  const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+const setScale = (scale) => {
   scaleInput.value = `${scale}%`;
   preview.style.transform = `scale(${scale / MAX_SCALE})`;
 };
 
-const getSliderOptions = ({ min, max, step }) => ({
-  range: { min, max },
-  start: max,
-  step
-});
-
 noUiSlider.create(sliderElement, {
-  ...getSliderOptions(EFFECTS.chrome),
+  range: { min: 0, max: 1 },
+  start: 1,
+  step: 0.1,
   connect: 'lower'
 });
 
-const slider = sliderElement.noUiSlider;
-
-slider.on('update', (values, handle) => {
-  if (currentEffect) {
-    const value = Number(values[handle]);
-    effectLevelInput.value = value;
-    preview.style.filter = `${currentEffect.filter}(${value}${currentEffect.unit})`;
-  }
-});
-
-const setEffect = (effect) => {
-  currentEffect = EFFECTS[effect];
-  if (!currentEffect) {
-    effectLevel.classList.add('hidden');
-    effectLevelInput.value = '';
-    preview.style.removeProperty('filter');
+sliderElement.noUiSlider.on('update', () => {
+  if (currentEffect === 'none') {
     return;
   }
 
+  const effect = EFFECTS[currentEffect];
+  const value = Number(sliderElement.noUiSlider.get());
+  effectLevelInput.value = value;
+  preview.style.filter = `${effect.filter}(${value}${effect.unit})`;
+});
+
+const setEffect = (effectName) => {
+  currentEffect = effectName;
+  if (currentEffect === 'none') {
+    effectLevel.classList.add('hidden');
+    effectLevelInput.value = '';
+    preview.style.filter = '';
+    return;
+  }
+
+  const effect = EFFECTS[currentEffect];
   effectLevel.classList.remove('hidden');
-  slider.updateOptions(getSliderOptions(currentEffect));
+  sliderElement.noUiSlider.updateOptions({
+    range: { min: effect.min, max: effect.max },
+    step: effect.step,
+    start: effect.max
+  });
 };
 
 const resetImageEditor = () => {
@@ -68,11 +69,17 @@ const resetImageEditor = () => {
 };
 
 scaleSmaller.addEventListener('click', () => {
-  setScale(parseInt(scaleInput.value, 10) - SCALE_STEP);
+  const scale = parseInt(scaleInput.value, 10);
+  if (scale > MIN_SCALE) {
+    setScale(scale - SCALE_STEP);
+  }
 });
 
 scaleBigger.addEventListener('click', () => {
-  setScale(parseInt(scaleInput.value, 10) + SCALE_STEP);
+  const scale = parseInt(scaleInput.value, 10);
+  if (scale < MAX_SCALE) {
+    setScale(scale + SCALE_STEP);
+  }
 });
 
 effectsList.addEventListener('change', (evt) => {
