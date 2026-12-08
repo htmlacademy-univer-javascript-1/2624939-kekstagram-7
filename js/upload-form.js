@@ -1,4 +1,6 @@
 import { resetImageEditor } from './image-editor.js';
+import { sendData } from './api.js';
+import { showUploadMessage } from './upload-message.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_DESCRIPTION_LENGTH = 140;
@@ -8,6 +10,7 @@ const uploadForm = document.querySelector('.img-upload__form');
 const fileInput = uploadForm.querySelector('.img-upload__input');
 const overlay = uploadForm.querySelector('.img-upload__overlay');
 const cancelButton = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
 
@@ -56,15 +59,14 @@ const closeUploadForm = () => {
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
-  uploadForm.reset();
   resetImageEditor();
   pristine.reset();
 };
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape' && evt.target !== hashtagsInput && evt.target !== descriptionInput) {
+  if (evt.key === 'Escape' && !evt.defaultPrevented && !submitButton.disabled && !document.querySelector('.error') && evt.target !== hashtagsInput && evt.target !== descriptionInput) {
     evt.preventDefault();
-    closeUploadForm();
+    uploadForm.reset();
   }
 }
 
@@ -76,10 +78,28 @@ fileInput.addEventListener('change', () => {
   }
 });
 
-cancelButton.addEventListener('click', closeUploadForm);
+uploadForm.addEventListener('reset', closeUploadForm);
 
 uploadForm.addEventListener('submit', (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+  evt.preventDefault();
+
+  if (submitButton.disabled || document.querySelector('.error') || !pristine.validate()) {
+    return;
   }
+
+  submitButton.disabled = true;
+  cancelButton.disabled = true;
+
+  sendData(new FormData(uploadForm))
+    .then(() => {
+      uploadForm.reset();
+      showUploadMessage('success');
+    })
+    .catch(() => {
+      showUploadMessage('error');
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+      cancelButton.disabled = false;
+    });
 });
