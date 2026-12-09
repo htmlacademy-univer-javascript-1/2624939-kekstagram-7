@@ -1,9 +1,12 @@
-import { getPhotos } from './data.js';
+import { getData } from './api.js';
 import { renderPictures } from './pictures.js';
 import './upload-form.js';
 
-const photos = getPhotos();
+const dataError = document.querySelector('.data-error');
 
-renderPictures(photos);
-
-export { photos };
+getData()
+  .then(renderPictures)
+  .catch(() => {
+    dataError.textContent = 'Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать ещё раз.';
+    dataError.classList.remove('hidden');
+  });
