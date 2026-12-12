@@ -21,7 +21,7 @@ const getRandomPhotos = (photos) => {
   return randomPhotos;
 };
 
-const compareByComments = (first, second) => second.comments.length - first.comments.length;
+const compareByComments = (firstPhoto, secondPhoto) => secondPhoto.comments.length - firstPhoto.comments.length;
 
 const initFilters = (photos) => {
   let activeButton = filters.querySelector(`.${ACTIVE_CLASS}`);

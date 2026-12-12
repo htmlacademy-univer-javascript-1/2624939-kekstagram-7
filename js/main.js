@@ -3,7 +3,9 @@ import { initFilters } from './filters.js';
 import { renderPictures } from './pictures.js';
 import './upload-form.js';
 
-const dataError = document.querySelector('.data-error');
+const DATA_ERROR_MESSAGE = 'Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать ещё раз.';
+
+const picturesContainer = document.querySelector('.pictures');
 
 getData()
   .then((photos) => {
@@ -11,6 +13,9 @@ getData()
     initFilters(photos);
   })
   .catch(() => {
-    dataError.textContent = 'Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать ещё раз.';
-    dataError.classList.remove('hidden');
+    const dataError = document.createElement('p');
+    dataError.classList.add('data-error');
+    dataError.setAttribute('role', 'alert');
+    dataError.textContent = DATA_ERROR_MESSAGE;
+    picturesContainer.before(dataError);
   });

@@ -17,13 +17,13 @@ const preview = uploadForm.querySelector('.img-upload__preview img');
 const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
 const defaultPreview = preview.getAttribute('src');
 
-let previewUrl;
-
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
   errorTextParent: 'img-upload__field-wrapper',
   errorTextClass: 'img-upload__field-error'
 }, false);
+
+let previewUrl;
 
 const getHashtags = (value) => value.trim().split(/\s+/).filter(Boolean);
 
@@ -82,10 +82,16 @@ const closeUploadForm = () => {
 };
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape' && !evt.defaultPrevented && !submitButton.disabled && !document.querySelector('.error') && evt.target !== hashtagsInput && evt.target !== descriptionInput) {
-    evt.preventDefault();
-    uploadForm.reset();
+  if (evt.key !== 'Escape' || evt.defaultPrevented || submitButton.disabled || document.querySelector('.error')) {
+    return;
   }
+
+  if (evt.target === hashtagsInput || evt.target === descriptionInput) {
+    return;
+  }
+
+  evt.preventDefault();
+  uploadForm.reset();
 }
 
 fileInput.addEventListener('change', () => {
