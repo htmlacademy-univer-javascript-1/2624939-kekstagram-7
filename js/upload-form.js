@@ -13,6 +13,11 @@ const cancelButton = uploadForm.querySelector('.img-upload__cancel');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
+const preview = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+const defaultPreview = preview.getAttribute('src');
+
+let previewUrl;
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -55,11 +60,24 @@ pristine.addValidator(
   'Комментарий не должен быть длиннее 140 символов'
 );
 
+const resetPreview = () => {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = undefined;
+  }
+
+  preview.src = defaultPreview;
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = '';
+  });
+};
+
 const closeUploadForm = () => {
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   resetImageEditor();
+  resetPreview();
   pristine.reset();
 };
 
@@ -72,6 +90,16 @@ function onDocumentKeydown(evt) {
 
 fileInput.addEventListener('change', () => {
   if (fileInput.files.length) {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    previewUrl = URL.createObjectURL(fileInput.files[0]);
+    preview.src = previewUrl;
+    effectPreviews.forEach((effectPreview) => {
+      effectPreview.style.backgroundImage = `url(${previewUrl})`;
+    });
+
     overlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
     document.addEventListener('keydown', onDocumentKeydown);
