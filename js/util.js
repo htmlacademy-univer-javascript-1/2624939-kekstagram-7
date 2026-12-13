@@ -1,9 +1,5 @@
-
-const getRandomInteger = (min, max) =>
-  Math.floor(Math.random() * (max - min + 1)) + min;
-
-const getRandomArrayElement = (array) =>
-  array[getRandomInteger(0, array.length - 1)];
+const getRandomInteger = (minimum, maximum) =>
+  Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
 
 const debounce = (callback, delay) => {
   let timeoutId;
@@ -14,4 +10,4 @@ const debounce = (callback, delay) => {
   };
 };
 
-export { getRandomInteger, getRandomArrayElement, debounce };
+export { getRandomInteger, debounce };
